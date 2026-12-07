@@ -1,12 +1,19 @@
 use std::fmt::Error;
 use std::collections::HashMap;
 
-use crate::challenge::{Challenge, Day1};
+use crate::challenge::Challenge;
 
+pub(crate) struct Day1;
 
 impl Day1 {
     fn calculate_result(&self, nb_list: &Vec<(&u128, &u8)>) -> u128 {
         nb_list.get(..3).unwrap().iter().fold(1u128, | p, &(k, _) | p * k)
+    }
+}
+
+impl Default for Day1 {
+    fn default() -> Self {
+        Self {  }
     }
 }
 
@@ -44,7 +51,7 @@ impl Challenge for Day1 {
         let result1 = self.calculate_result(&nb_list);
 
         // Format and print result
-        Ok(format!("result challenge 1: {result1} and for challenge 2: {result2}"))
+        Ok(format!("challenge 1: {result1} and challenge 2: {result2}"))
 
     }
 }
