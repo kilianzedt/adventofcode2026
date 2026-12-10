@@ -19,7 +19,7 @@ impl Default for Day1 {
 
 impl Challenge for Day1 {
 
-    fn solve(&self, input: &str) -> Result<String, Error> {
+    fn solve(&self, input: &str) -> Result<(String, String), Error> {
 
         let mut nb_counts = HashMap::<u128, u8>::new();
 
@@ -51,7 +51,7 @@ impl Challenge for Day1 {
         let result1 = self.calculate_result(&nb_list);
 
         // Format and print result
-        Ok(format!("challenge 1: {result1} and challenge 2: {result2}"))
+        Ok((result1.to_string(), result2.to_string()))
 
     }
 }

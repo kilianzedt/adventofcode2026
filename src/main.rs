@@ -3,7 +3,7 @@ mod challenge;
 use clap::Parser;
 use std::{ fs, path::PathBuf };
 
-use crate::challenge::{ Challenge, day1::Day1, day2::Day2 };
+use crate::challenge::{ Challenge, day1::Day1, day2::Day2, day3::Day3 };
 
 #[derive(Parser, Debug)]
 #[command(version, about, long_about=None)]
@@ -23,14 +23,14 @@ fn main() {
     let chosen_day: Box<dyn Challenge> = match args.day {
         1 => Box::new(Day1::default()),
         2 => Box::new(Day2::default()),
+        3 => Box::new(Day3::default()),
         _ => panic!("Challenge for this day is not implemeted yet!")
     };
 
-    let result = match chosen_day.solve(&input) {
+    let (result1, result2) = match chosen_day.solve(&input) {
         Ok(result_value) => result_value,
         Err(error) => panic!("Unable to solve this challenge due to {error}")
     };
-    
 
-    println!("Finished challenges for day {}: {}", args.day, result);
+    println!("Results for day {}: \n\t1) {result1}\n\t2) {result2}", args.day);
 }

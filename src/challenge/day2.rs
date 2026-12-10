@@ -63,7 +63,7 @@ impl Default for Day2 {
 }
 
 impl Challenge for Day2 {
-    fn solve(&self, input: &str) -> Result<String, Error> {
+    fn solve(&self, input: &str) -> Result<(String, String), Error> {
 
         let result1 = self.run_robot(input);
 
@@ -71,6 +71,6 @@ impl Challenge for Day2 {
 
         let result2 = self.run_robot(&input2);
         
-        Ok(format!("First run: {result1} steps, second run: {result2} steps."))
+        Ok((result1.to_string(), result2.to_string()))
     }
 }
