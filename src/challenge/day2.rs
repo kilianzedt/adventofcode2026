@@ -1,6 +1,6 @@
-use std::{collections::HashMap, fmt::Error};
+use std::collections::HashMap;
 
-use crate::challenge::Challenge;
+use crate::challenge::{ Challenge, Error };
 
 pub(crate) struct Day2 {
     pub(crate) map: &'static str,
@@ -63,7 +63,7 @@ impl Default for Day2 {
 }
 
 impl Challenge for Day2 {
-    fn solve(&self, input: &str) -> Result<(String, String), Error> {
+    fn solve(&mut self, input: &str) -> Result<(String, String), Error> {
 
         let result1 = self.run_robot(input);
 

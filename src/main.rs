@@ -20,7 +20,7 @@ fn main() {
     // Read the input from the respective file.
     let input: String = fs::read_to_string(PathBuf::from("rsc").join(&format!("input_{}.txt", args.day))).unwrap();
 
-    let chosen_day: Box<dyn Challenge> = match args.day {
+    let mut chosen_day: Box<dyn Challenge> = match args.day {
         1 => Box::new(Day1::default()),
         2 => Box::new(Day2::default()),
         3 => Box::new(Day3::default()),

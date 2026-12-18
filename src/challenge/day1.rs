@@ -1,7 +1,6 @@
-use std::fmt::Error;
 use std::collections::HashMap;
 
-use crate::challenge::Challenge;
+use crate::challenge::{ Challenge, Error };
 
 pub(crate) struct Day1;
 
@@ -19,7 +18,7 @@ impl Default for Day1 {
 
 impl Challenge for Day1 {
 
-    fn solve(&self, input: &str) -> Result<(String, String), Error> {
+    fn solve(&mut self, input: &str) -> Result<(String, String), Error> {
 
         let mut nb_counts = HashMap::<u128, u8>::new();
 
