@@ -115,11 +115,10 @@ impl Default for Day3 {
 }
 
 impl Day3 {
-    fn ptrs_to_array(&self, ptr1: usize, ptr2:usize, ptr3: usize, ptr4: usize) -> Result<[usize; 4], Vec<usize>> {
-        let mut ptr_visited = vec![ptr1, ptr2, ptr3, ptr4];
+    fn ptrs_to_array(&self, ptr1: usize, ptr2:usize, ptr3: usize, ptr4: usize) -> [usize; 4] {
+        let mut ptr_visited = [ptr1, ptr2, ptr3, ptr4];
         ptr_visited.sort();
-        ptr_visited.dedup();
-        ptr_visited.try_into()
+        ptr_visited
     }
 }
 
@@ -151,7 +150,6 @@ impl Challenge for Day3 {
                     let bottom_left = ptr + row_offset;
                     let bottom_right = ptr + row_offset + edge_length; 
 
-
                     let is_pattern= input_encoding[up_left] * 
                         input_encoding[up_right] * 
                         input_encoding[bottom_left] * 
@@ -159,9 +157,12 @@ impl Challenge for Day3 {
 
 
                     if is_pattern > 0 {
-                        self.square_already_added.insert(self.ptrs_to_array(up_left, up_right, bottom_left, bottom_right).unwrap());
+                        self.square_already_added.insert(self.ptrs_to_array(up_left, up_right, bottom_left, bottom_right));
+                    } else {
+                        continue;
                     }
-                    result1 += is_pattern as usize;
+
+                    result1 += 1;
                 }
             }
         }
@@ -195,8 +196,7 @@ impl Challenge for Day3 {
                     continue;
                 }
 
-                let mut square_pointer_array = [t.to_ptr(), b.to_ptr(), l.to_ptr(), r.to_ptr()];
-                square_pointer_array.sort();
+                let square_pointer_array = self.ptrs_to_array(t.to_ptr(), b.to_ptr(), l.to_ptr(), r.to_ptr());
 
                 if input_encoding[l.to_ptr()] * input_encoding[r.to_ptr()] == 0 || self.square_already_added.contains(&square_pointer_array) {
                     continue;
