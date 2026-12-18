@@ -1,4 +1,4 @@
-use std::{cmp::min, collections::HashSet, ops::{Add, Div, Mul, Sub}};
+use std::{collections::HashSet, ops::{Add, Div, Mul, Sub}};
 
 use crate::challenge::{ Challenge, Error };
 
@@ -52,18 +52,17 @@ impl Point {
             || self._has_decimal_place(self.x) || self._has_decimal_place(self.y)
     }
 
+    fn new(self, x: f32, y: f32) -> Point {
+        Point { nb_cols: self.nb_cols, nb_rows: self.nb_rows, x, y }
+    }
+
 }
 
 impl Sub<Point> for Point {
     type Output = Self;
 
     fn sub(self, rhs: Self) -> Self::Output {
-        Self {
-            nb_cols: self.nb_cols, 
-            nb_rows: self.nb_rows, 
-            x: ( self.x - rhs.x ),
-            y: ( self.y - rhs.y )
-        }
+        self.new(self.x - rhs.x, self.y - rhs.y)
     }
 }
 
@@ -71,12 +70,7 @@ impl Add<Point> for Point {
     type Output = Self;
 
     fn add(self, rhs: Point) -> Self::Output {
-        Self {
-            nb_cols: self.nb_cols,
-            nb_rows: self.nb_rows,
-            x: (self.x + rhs.x),
-            y: (self.y + rhs.y)
-        }
+        self.new(self.x + rhs.x, self.y + rhs.y)
     }
 }
 
@@ -84,14 +78,7 @@ impl Mul<(f32, f32)> for Point {
     type Output = Self;
 
     fn mul(self, rhs: (f32, f32)) -> Self::Output {
-
-        let (new_x, new_y) = rhs;
-        Self {
-            nb_cols: self.nb_cols, 
-            nb_rows: self.nb_rows, 
-            x: ( self.x * new_x ),
-            y: ( self.y * new_y )
-        }
+        self.new(self.x * rhs.0, self.y * rhs.1)
     }
 }
 
@@ -99,12 +86,7 @@ impl Div<f32> for Point {
     type Output = Self;
 
     fn div(self, rhs: f32) -> Self::Output {
-        Self {
-            nb_cols: self.nb_cols, 
-            nb_rows: self.nb_rows, 
-            x: ( self.x / rhs ),
-            y: ( self.y / rhs )
-        }
+        self.new(self.x / rhs, self.y / rhs)
     }
 }
 
@@ -115,6 +97,7 @@ impl Default for Day3 {
 }
 
 impl Day3 {
+
     fn ptrs_to_array(&self, ptr1: usize, ptr2:usize, ptr3: usize, ptr4: usize) -> [usize; 4] {
         let mut ptr_visited = [ptr1, ptr2, ptr3, ptr4];
         ptr_visited.sort();
@@ -130,53 +113,20 @@ impl Challenge for Day3 {
         let nb_rows = char_matrix.len();
         let nb_cols = char_matrix.get(0).unwrap().trim().len();
 
-        let input_encoding: Vec<u8> = input.chars().filter(| &c | c != '\n' ).map(| c | if c == '#' { 1u8 } else { 0u8 }).collect();
+        let input_encoding: Vec<bool> = input.chars().filter(| &c | c != '\n' ).map(| c | c == '#' ).collect();
         let n = input_encoding.len();
 
-        let maximum_edge_length = min(nb_cols, nb_rows);
-
         let mut result1 = 0;
-
-        for edge_length in 1 .. maximum_edge_length {
-
-            let row_offset = nb_rows * edge_length;
-
-            for row in 0 .. nb_rows - edge_length {
-                let start_row_idx = row * nb_cols;
-                for ptr in start_row_idx .. start_row_idx + nb_cols - edge_length {
-
-                    let up_left = ptr;
-                    let up_right = ptr + edge_length;
-                    let bottom_left = ptr + row_offset;
-                    let bottom_right = ptr + row_offset + edge_length; 
-
-                    let is_pattern= input_encoding[up_left] * 
-                        input_encoding[up_right] * 
-                        input_encoding[bottom_left] * 
-                        input_encoding[bottom_right]; 
-
-
-                    if is_pattern > 0 {
-                        self.square_already_added.insert(self.ptrs_to_array(up_left, up_right, bottom_left, bottom_right));
-                    } else {
-                        continue;
-                    }
-
-                    result1 += 1;
-                }
-            }
-        }
-
-        let mut result2 = result1;
+        let mut result2 = 0;
 
         for ptr1 in 0 .. n {
             
-            if input_encoding[ptr1] == 0 {
+            if !input_encoding[ptr1] {
                 continue;
             }
 
             for ptr2 in (ptr1 + 1 .. n).rev() {
-                if input_encoding[ptr2] == 0 {
+                if !input_encoding[ptr2] {
                     continue;
                 }    
 
@@ -198,17 +148,22 @@ impl Challenge for Day3 {
 
                 let square_pointer_array = self.ptrs_to_array(t.to_ptr(), b.to_ptr(), l.to_ptr(), r.to_ptr());
 
-                if input_encoding[l.to_ptr()] * input_encoding[r.to_ptr()] == 0 || self.square_already_added.contains(&square_pointer_array) {
+                if !(input_encoding[l.to_ptr()] && input_encoding[r.to_ptr()]) || self.square_already_added.contains(&square_pointer_array) {
                     continue;
                 }
 
                 self.square_already_added.insert(square_pointer_array);
 
-                result2 += 1;
+                if half_distance_point.x == half_distance_point.y {
+                    result1 += 1;
+                } else {
+                    result2 += 1;
+                }
 
             }
         }
 
+        result2 += result1;
         Ok((result1.to_string(), result2.to_string()))
     }
 }
