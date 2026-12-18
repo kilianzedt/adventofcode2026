@@ -29,18 +29,13 @@ impl Point {
     }
 
     fn mirror(self) -> Point {
-        Point {
-            nb_cols: self.nb_cols,
-            nb_rows: self.nb_rows,
-            x: self.y,
-            y: self.x
-        }
+        self.new(self.y, self.x)
     }
 
     fn distance(self, rhs: Point) -> (Point, usize) {
         let x_diff = self.x - rhs.x;
         let y_diff = self.y - rhs.y;
-        (Point { nb_cols: self.nb_cols, nb_rows: self.nb_rows, x: x_diff, y: y_diff }, (x_diff.abs() + y_diff.abs()) as usize)
+        ( self.new(x_diff, y_diff), (x_diff.abs() + y_diff.abs()) as usize )
     }
 
     fn _has_decimal_place(self, val: f32) -> bool {
@@ -126,6 +121,7 @@ impl Challenge for Day3 {
             }
 
             for ptr2 in (ptr1 + 1 .. n).rev() {
+                
                 if !input_encoding[ptr2] {
                     continue;
                 }    
