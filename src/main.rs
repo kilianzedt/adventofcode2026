@@ -1,9 +1,15 @@
 mod challenge;
+mod resource;
 
 use clap::Parser;
 use std::{ fs, path::PathBuf };
 
-use crate::challenge::{ Challenge, day1::Day1, day2::Day2, day3::Day3 };
+use crate::challenge::{ 
+    Challenge, 
+    day1::Day1, 
+    day2::Day2, 
+    day3::Day3 
+};
 
 #[derive(Parser, Debug)]
 #[command(version, about, long_about=None)]

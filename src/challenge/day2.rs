@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 
+use crate::resource::resource;
 use crate::challenge::{ Challenge, Error };
 
 pub(crate) struct Day2 {
@@ -58,7 +59,7 @@ impl Day2 {
 
 impl Default for Day2 {
     fn default() -> Self {
-        Self { map: "roygbv" }
+        Self { map: resource!("day_2_map.txt") }
     }
 }
 
