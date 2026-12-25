@@ -2,6 +2,7 @@ pub(crate) mod error;
 pub(crate) mod day1;
 pub(crate) mod day2;
 pub(crate) mod day3;
+pub(crate) mod day4;
 
 use crate::challenge::error::Error;
 
