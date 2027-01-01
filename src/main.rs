@@ -10,6 +10,7 @@ use crate::challenge::{
     day2::Day2, 
     day3::Day3,
     day4::Day4,
+    day5::Day5,
 };
 
 #[derive(Parser, Debug)]
@@ -32,6 +33,7 @@ fn main() {
         2 => Box::new(Day2::default()),
         3 => Box::new(Day3::default()),
         4 => Box::new(Day4::default()),
+        5 => Box::new(Day5::default()),
         _ => panic!("Challenge for this day is not implemeted yet!")
     };
 
