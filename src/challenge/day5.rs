@@ -126,8 +126,6 @@ impl Challenge for Day5 {
         self.build_tree_and_calculate(&mut values1, &Button::Root, 0, 4, 0);
         let result1:usize = values1.iter().sum();
 
-        dbg!(result1);
-
         let mut values2: HashSet<usize> = HashSet::new();
         self.build_tree_and_calculate(&mut values2, &Button::Root, 0, 0, 0);
         let result2: usize = values2.iter().sum();
