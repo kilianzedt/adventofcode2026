@@ -1,7 +1,5 @@
 use regex::{Regex, RegexSet};
-use std::{fmt::{Display, Formatter, Result as FmtResult}, sync::{OnceLock}};
-use threadpool::ThreadPool;
-use std::sync::mpsc::{channel, Sender};
+use std::{collections::HashSet, fmt::{Display, Formatter, Result as FmtResult}, sync::OnceLock};
 
 use crate::challenge::{Challenge, error::Error};
 
@@ -16,12 +14,6 @@ const REGEX_PATTERNS: [&'static str; 6] = [
 
 static AVAILABLE_BUTTONS: OnceLock<Vec<Button>> = OnceLock::new();
 
-#[derive(Debug, Clone)]
-struct Node{
-    button: &'static Button,
-    children: Vec<Node>
-}
-
 pub(crate) struct Day5;
 
 #[derive(Debug, Clone)]
@@ -32,7 +24,7 @@ enum Button {
     Replace(usize, usize),
     Oct,
     Bksp,
-    Root
+    Root,
 }
 
 impl Display for Button {
@@ -51,9 +43,21 @@ impl Display for Button {
     }
 }
 
-impl Node{
-    fn resolve_new(&self, lhs: usize) -> usize {
-        match self.button {
+impl Day5 {
+
+    fn build_tree_and_calculate(
+        &self, 
+        result: &mut HashSet<usize>, 
+        button: &'static Button, 
+        lhs: usize,
+        depth: usize, 
+        idx: usize
+    ) {
+        if depth > 0 && idx == depth {
+            return;
+        }
+
+        let value = match button {
             Button::Number(rhs) => if lhs == 0 { *rhs } else { format!("{}{}", lhs, *rhs).parse().unwrap() }
             Button::Multiply(rhs) => lhs * rhs,
             Button::Divide(rhs) => lhs / rhs,
@@ -61,53 +65,26 @@ impl Node{
             Button::Oct => format!("{lhs:o}").parse().unwrap(),
             Button::Bksp => if lhs > 10 { let lhs_str = lhs.to_string(); lhs_str[0 .. lhs_str.len() -1].parse().unwrap() } else { 0 },
             _ => lhs
-        }
-    }
-}
+        };
 
-impl Day5 {
-    fn build_tree(&self, parent_button: &'static Button, depth: usize, idx: usize) -> Node {
-        if idx == depth {
-            return Node {
-                button: parent_button,
-                children: Vec::new(),
-            };
+        if value.to_string().len() > 4 {
+            return;
         }
 
-        Node {
-            button: &parent_button,
-            children: AVAILABLE_BUTTONS.get().unwrap().iter().map( | b | self.build_tree(b, depth, idx + 1) ).collect(),
+        let is_new = result.insert(value);
+
+        if depth == 0 && !is_new {
+            return;
         }
+
+        AVAILABLE_BUTTONS.get().unwrap().iter().for_each(| child_button | self.build_tree_and_calculate(result, child_button, value, depth, idx + 1));
+        
     }
 
-    fn sort_n_dedup(&self, vector: &mut Vec<usize>) {
-        vector.sort();
-        vector.dedup();
-    }
 }
 
 impl Default for Day5 {
     fn default() -> Self { Day5 }
-}
-
-fn tree_traverse(pool: &ThreadPool, tx: &Sender<Vec<usize>>, root: &Node, lhs: usize) {
-
-    let worker_pool = pool.clone();
-    let worker_tx = tx.clone();
-
-    let worker_root = root.clone();
-
-    pool.execute(move || {
-        let mut result: Vec<usize> = Vec::new();
-        let value = worker_root.resolve_new(lhs);
-        result.push(value);
-
-        worker_root.children.iter().for_each(| n | { 
-            tree_traverse(&worker_pool, &worker_tx, n, value);
-        });
-
-        worker_tx.send(result).unwrap();
-    });
 }
 
 impl Challenge for Day5 {
@@ -145,34 +122,16 @@ impl Challenge for Day5 {
 
         AVAILABLE_BUTTONS.set(available_buttons).unwrap();
 
-        // Create and define the thread pool
-        let nb_workers = 32;
-        let pool = ThreadPool::new(nb_workers);
-        let (tx, rx) = channel();
-
-        // Build the tree for task 1 in a recursive fashion
-        let root1 = self.build_tree(&Button::Root, 3, 0);
-
-        // Traverse the tree and collect the results from the rx Receiver
-        tree_traverse(&pool, &tx, &root1, 0);
-        drop(tx);
-        let mut values1: Vec<usize> = rx.into_iter().collect::<Vec<Vec<usize>>>().concat();
-
-        // Sort and deduplicate the result values
-        self.sort_n_dedup(&mut values1);
-
-        // result for challenge 1
+        let mut values1: HashSet<usize> = HashSet::new();
+        self.build_tree_and_calculate(&mut values1, &Button::Root, 0, 4, 0);
         let result1:usize = values1.iter().sum();
 
-        let (tx, rx) = channel();
-        // Build the tree for challenge 2 
-        let root2 = self.build_tree(&Button::Root, 10, 0);
+        dbg!(result1);
 
-        tree_traverse(&pool, &tx, &root2, 0);
+        let mut values2: HashSet<usize> = HashSet::new();
+        self.build_tree_and_calculate(&mut values2, &Button::Root, 0, 0, 0);
+        let result2: usize = values2.iter().sum();
 
-        let values2: Vec<usize> = rx.into_iter().collect::<Vec<Vec<usize>>>().concat();
-
-        dbg!(values2);
-        Ok((result1.to_string(), String::new()))
+        Ok((result1.to_string(), result2.to_string()))
     }
 }

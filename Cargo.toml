@@ -1,9 +1,8 @@
 [package]
 name = "adventofcode"
-version = "2026.4.0"
+version = "2026.5.0"
 edition = "2024"
 
 [dependencies]
 clap = { version = "4.6.10", features = ["derive"] }
 regex = "1.13.2"
-threadpool = "1.8.1"
